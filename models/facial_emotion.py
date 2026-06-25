@@ -120,18 +120,22 @@ def _load_model():
     global _model, _model_loaded
     if _model_loaded:
         return _model
-    _model = build_model()
-    if os.path.exists(FACIAL_MODEL_PATH):
-        try:
-            _model.load_weights(FACIAL_MODEL_PATH)
-            print("[FacialEmotion] CNN weights loaded from disk.")
-        except Exception as exc:
-            print(f"[FacialEmotion] Could not load weights: {exc}. Using random init.")
-    else:
-        print(
-            "[FacialEmotion] No pre-trained weights found at "
-            f"{FACIAL_MODEL_PATH}. Using random init (predictions unreliable)."
-        )
+    try:
+        _model = build_model()
+        if os.path.exists(FACIAL_MODEL_PATH):
+            try:
+                _model.load_weights(FACIAL_MODEL_PATH)
+                print("[FacialEmotion] CNN weights loaded from disk.")
+            except Exception as exc:
+                print(f"[FacialEmotion] Could not load weights: {exc}. Using random init.")
+        else:
+            print(
+                "[FacialEmotion] No pre-trained weights found at "
+                f"{FACIAL_MODEL_PATH}. Using random init (predictions unreliable)."
+            )
+    except Exception as exc:
+        print(f"[FacialEmotion] TensorFlow not available: {exc}. Facial analysis disabled.")
+        _model = None
     _model_loaded = True
     return _model
 
@@ -215,6 +219,8 @@ def analyze(b64_image: str) -> Dict:
         return _no_face_result("No face detected in the image.")
 
     model = _load_model()
+    if model is None:
+        return _no_face_result("Facial emotion model not available (TensorFlow not installed).")
     try:
         probs = model.predict(face_input, verbose=0)[0]
     except Exception as exc:
