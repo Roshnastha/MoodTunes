@@ -19,7 +19,12 @@ import os
 import urllib.request
 from typing import Dict, Tuple
 
-import cv2
+try:
+    import cv2
+    _CV2_AVAILABLE = True
+except ImportError:
+    _CV2_AVAILABLE = False
+
 import numpy as np
 from PIL import Image
 
@@ -208,6 +213,9 @@ def analyze(b64_image: str) -> Dict:
         "face_detected": True/False
     }
     """
+    if not _CV2_AVAILABLE:
+        return _no_face_result("OpenCV not available in this environment.")
+
     try:
         bgr = _decode_base64_image(b64_image)
     except Exception as exc:
