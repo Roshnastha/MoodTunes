@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoodTunes — Music for Your Mood</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 1 — WELCOME
+════════════════════════════════════════════════════ -->
+<section id="screen-welcome" class="screen active">
+  <div class="hero-glow-left"></div>
+  <div class="hero-glow-right"></div>
+
+  <div class="welcome-layout">
+    <div class="welcome-copy">
+      <div class="eyebrow">AI-Powered Music Discovery</div>
+      <h1 class="hero-title">
+        <em>Feel</em> the<br>right music.
+      </h1>
+      <p class="hero-body">
+        Tell us how you're feeling. Our AI reads your emotion through text and facial expression, then curates a playlist perfectly matched to your mood.
+      </p>
+      <div class="hero-tags">
+        <span class="tag"><span class="tag-dot gold"></span>Text Analysis</span>
+        <span class="tag"><span class="tag-dot pink"></span>Facial Detection</span>
+        <span class="tag"><span class="tag-dot teal"></span>AI Matching</span>
+      </div>
+      <button class="btn btn-hero" onclick="App.startQA()">
+        Discover My Mood
+        <svg class="btn-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <div class="welcome-visual">
+      <div class="eq-hero">
+        <div class="eq-hero-bar"></div>
+        <div class="eq-hero-bar"></div>
+        <div class="eq-hero-bar"></div>
+        <div class="eq-hero-bar"></div>
+        <div class="eq-hero-bar"></div>
+        <div class="eq-hero-bar"></div>
+        <div class="eq-hero-bar"></div>
+        <div class="eq-hero-bar"></div>
+        <div class="eq-hero-bar"></div>
+        <div class="eq-hero-bar"></div>
+        <div class="eq-hero-bar"></div>
+        <div class="eq-hero-bar"></div>
+      </div>
+      <div class="mood-ring">
+        <span class="mood-ring-label">How do<br>you feel?</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="floating-notes" aria-hidden="true">
+    <span>♩</span><span>♪</span><span>♫</span><span>♬</span><span>♩</span>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 2 — Q&A WIZARD
+════════════════════════════════════════════════════ -->
+<section id="screen-qa" class="screen">
+  <div class="qa-layout">
+    <div class="qa-header">
+      <div class="qa-brand">MoodTunes</div>
+      <div class="qa-progress-wrap">
+        <div class="qa-progress-bar">
+          <div class="qa-progress-fill" id="qa-progress-fill"></div>
+        </div>
+        <div class="qa-step-label" id="qa-step-label">1 of 10</div>
+      </div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-question-icon" id="qa-icon">💬</div>
+      <h2 class="qa-question" id="qa-question">Loading question…</h2>
+      <div class="qa-input-area" id="qa-input-area">
+        <textarea id="qa-answer" class="qa-textarea" rows="4"
+          placeholder="Type your answer here…" maxlength="500"></textarea>
+        <div class="qa-char-count"><span id="qa-char-count">0</span>/500</div>
+      </div>
+      <div class="qa-nav">
+        <button class="btn btn-ghost" id="qa-back-btn" onclick="App.prevQuestion()" disabled>
+          <svg class="btn-arrow" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Back
+        </button>
+        <button class="btn btn-primary" id="qa-next-btn" onclick="App.nextQuestion()">
+          Next
+          <svg class="btn-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="qa-webcam-notice" id="qa-webcam-notice">
+      <span class="notice-icon">📷</span>
+      <span class="notice-text">Enable your camera for better emotion accuracy</span>
+      <button class="btn btn-sm btn-outline" onclick="App.goToWebcam()">Enable</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 3 — WEBCAM (optional)
+════════════════════════════════════════════════════ -->
+<section id="screen-webcam" class="screen">
+  <div class="webcam-card">
+    <h2 class="webcam-title">Optional: Share Your Expression</h2>
+    <p class="webcam-sub">Your face helps fine-tune emotion detection. No data is stored.</p>
+    <div class="video-wrapper">
+      <video id="webcam-video" autoplay playsinline muted></video>
+      <canvas id="webcam-canvas" style="display:none"></canvas>
+      <div class="video-overlay" id="video-overlay">
+        <svg class="cam-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M20 7h-3.2L15 5H9L7.2 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/></svg>
+        <span>Camera off</span>
+      </div>
+    </div>
+    <div class="webcam-btns">
+      <button class="btn btn-outline" onclick="App.startCamera()">Turn On Camera</button>
+      <button class="btn btn-primary" id="capture-btn" onclick="App.captureFrame()" disabled>Capture &amp; Analyse</button>
+    </div>
+    <div id="webcam-status" class="webcam-status"></div>
+    <div id="webcam-permission-guide" class="webcam-permission-guide" style="display:none">
+      <div class="wpg-title">📷 Camera permission was blocked</div>
+      <ol class="wpg-steps">
+        <li>Click the <strong>🔒 lock icon</strong> in your browser's address bar</li>
+        <li>Find <strong>Camera</strong> and change it to <strong>Allow</strong></li>
+        <li>Reload the page, then try again</li>
+      </ol>
+      <p class="wpg-alt">Or go to <strong>Browser Settings → Privacy → Camera</strong> and allow <em>localhost:5000</em></p>
+    </div>
+    <div id="webcam-secure-warning" class="webcam-secure-warning" style="display:none">
+      ⚠️ Camera requires a secure connection. Open the app via
+      <strong id="webcam-localhost-url"></strong> instead of the network IP.
+    </div>
+    <button class="btn btn-ghost skip-btn" onclick="App.skipWebcam()">
+      Skip — use text only
+      <svg class="btn-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 4 — LOADING / ANALYSIS
+════════════════════════════════════════════════════ -->
+<section id="screen-loading" class="screen">
+  <div class="loading-wrap">
+    <div class="eq-bars loading-eq">
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+    </div>
+    <h2 id="loading-msg" class="loading-title">Analysing your emotion…</h2>
+    <p class="loading-sub" id="loading-sub">Crunching the NLP model…</p>
+    <div class="loading-steps" id="loading-steps">
+      <div class="step" id="step-text"><span class="step-icon">🧠</span>Text analysis</div>
+      <div class="step" id="step-face"><span class="step-icon">📸</span>Facial analysis</div>
+      <div class="step" id="step-fusion"><span class="step-icon">⚡</span>Fusing signals</div>
+      <div class="step" id="step-recommend"><span class="step-icon">🎵</span>Curating playlist</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 5 — RESULTS
+════════════════════════════════════════════════════ -->
+<section id="screen-results" class="screen">
+  <div class="results-wrap">
+    <div class="results-header">
+      <div class="detected-emotion" id="detected-emotion-card">
+        <div class="emotion-emoji" id="result-emoji">😊</div>
+        <div class="emotion-info">
+          <div class="emotion-label" id="result-label">Happy</div>
+          <div class="emotion-sub">Your detected mood</div>
+        </div>
+        <div class="emotion-bars" id="emotion-bars"></div>
+      </div>
+      <div class="fusion-info" id="fusion-info"></div>
+    </div>
+
+    <div class="results-section">
+      <div class="results-title-row">
+        <h2 class="results-title">Your Playlist</h2>
+        <p class="results-subtitle" id="results-subtitle">10 tracks for your mood</p>
+      </div>
+      <div class="song-grid" id="song-grid"></div>
+    </div>
+
+    <div class="results-footer">
+      <button class="btn btn-outline" onclick="App.restart()">
+        <svg class="btn-arrow" viewBox="0 0 24 24"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15"/></svg>
+        Start Over
+      </button>
+      <button class="btn btn-primary" onclick="App.shuffle()">🔀 Shuffle Playlist</button>
+    </div>
+  </div>
+</section>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
